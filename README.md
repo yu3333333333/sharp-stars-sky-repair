@@ -90,8 +90,9 @@ Route A 不會執行分割模型；它直接讀取已隨專案提供的 `sky_mas
 **遮罩與補圖素材：**首幀地景 seed 由提示式 Meta SAM ViT-B 單張分割起始，再經人工檢視確認；同一份遮罩在 Route A 作為靜態區域輸入，在 Route B 作為 SAM 2.1 的首幀提示。跨影格追蹤由專案附帶的 `sam2_video_skyline.py` 完成。專案不附單張 SAM ViT-B 的生成程式與權重，也不展示其結果影片。
 
 ![原圖、人工確認的靜態地景 seed、GPT 補圖輸入與完整天空底圖](assets/results/route_b_mask_and_fill_steps.jpg)
+
 4. 由 SHARP PLY 匯出的相機旋轉與內參計算天空旋轉 homography：`H = K R_t R_0^T K^-1`。不使用相機平移，因為遠場天空不應有平移視差。
-5. 依 SAM 2.1 的逐幀山稜線覆蓋天空；山稜以下保留 SHARP 每幀的原始地景。
+5. 5. 依 SAM 2.1 的逐幀山稜線覆蓋天空；山稜以下保留 SHARP 每幀的原始地景。
 
 ### 結果
 
