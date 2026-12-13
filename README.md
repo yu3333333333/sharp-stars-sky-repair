@@ -4,6 +4,14 @@
 
 目前只以 `stars.JPG` 這一個場景做視覺實驗；結果是可討論的案例研究，不代表已驗證所有星空或風景影像。
 
+## 問題說明：SHARP 將星空估成近景
+
+真實星空相對地景應位於極遠處，但 SHARP 原始輸出的 frame 0 深度視覺化中，天空區域呈現較低的預測深度值，而大部分山景呈現較高值。依 SHARP 使用的 Turbo 色盤，藍色代表較低深度值、紅色代表較高深度值；這與「天空遠、山景近」的場景關係相反，顯示模型在這張照片上的天空幾何估計有問題。這張深度圖是 SHARP 的渲染深度預測，不是真值深度；實際問題也可從原始影片中星空隨相機移動而產生的明顯漂移觀察到。
+
+![原始星空照片與 SHARP frame 0 深度預測](assets/results/sharp_depth_failure.png)
+
+完整深度預測影片：[Original SHARP depth video](assets/results/sharp_depth_original.mp4)。色彩對應方式參照 SHARP 的 [depth visualization code](https://github.com/apple/ml-sharp/blob/main/src/sharp/utils/vis.py)。
+
 ## 結果預覽
 
 下方 GIF 將三種結果依相同影格並排，方便直接比較。完整解析度版本可下載：[三路對照 MP4](assets/results/three_way_comparison.mp4)。
