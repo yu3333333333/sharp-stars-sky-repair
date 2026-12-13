@@ -87,12 +87,12 @@ Route A 不會執行分割模型；它直接讀取已隨專案提供的 `sky_mas
 2. 從追蹤結果抽取逐幀地景邊界，並以連通區域篩選、時序平滑及局部邊界異常清理，降低遮罩在影格間抖動或出現孤立邊界的情形。這些步驟以一般地景邊界追蹤為目標，不針對單一山谷形狀設定規則。
 3. 將山景遮除後的照片交給 **GPT 圖像生成/編輯**補成完整星空。輸入與生成結果分別收錄於 `assets/intermediate/gpt_inpainting_input.png` 和 `assets/intermediate/complete_sky_plate.png`。本次紀錄未保留精確 GPT 模型版本與完整提示詞。完整底圖用於遠場天空，避免 SHARP 山景移動後露出原照的第二層山景。
 
-**遮罩與補圖素材：**首幀地景 seed 由提示式 Meta SAM ViT-B 單張分割起始，再經人工檢視確認；同一份遮罩在 Route A 作為靜態區域輸入，在 Route B 作為 SAM 2.1 的首幀提示。跨影格追蹤由專案附帶的 `sam2_video_skyline.py` 完成。專案不附單張 SAM ViT-B 的生成程式與權重，也不展示其結果影片。
+遮罩與補圖素材：首幀地景 seed 由提示式 Meta SAM ViT-B 單張分割起始，再經人工檢視確認；同一份遮罩在 Route A 作為靜態區域輸入，在 Route B 作為 SAM 2.1 的首幀提示。跨影格追蹤由專案附帶的 `sam2_video_skyline.py` 完成。
 
 ![原圖、人工確認的靜態地景 seed、GPT 補圖輸入與完整天空底圖](assets/results/route_b_mask_and_fill_steps.jpg)
 
 4. 由 SHARP PLY 匯出的相機旋轉與內參計算天空旋轉 homography：`H = K R_t R_0^T K^-1`。不使用相機平移，因為遠場天空不應有平移視差。
-5. 5. 依 SAM 2.1 的逐幀山稜線覆蓋天空；山稜以下保留 SHARP 每幀的原始地景。
+5. 依 SAM 2.1 的逐幀山稜線覆蓋天空；山稜以下保留 SHARP 每幀的原始地景。
 
 ### 結果
 
@@ -131,7 +131,7 @@ python scripts/composite_rotating_sky.py \
 | 方法 | 星空視差 | 星空清晰度 | 山景呈現 | 結論 |
 |---|---|---|---|---|
 | SHARP 原始影片 | 星空隨錯估深度產生明顯位移 | 星點清楚 | SHARP 原生 3D 山景 | 基準結果 |
-| Route A：Gaussian 推遠（20×） | 位移減少 | 星空細節變糊 | SHARP renderer 原生輸出 | 保留作失敗分支與討論 |
+| Route A：Gaussian 推遠（20×） | 位移減少 | 星空細節變糊 | SHARP renderer 原生輸出 | 保留作討論 |
 | Route B：SAM 2.1 + 旋轉天空 | 忽略平移，只隨相機旋轉 | 完整星空底圖清楚 | 逐幀保留 SHARP 山景 | 目前較好的候選結果 |
 
 Route B 使用生成式補圖建立延伸的天空底圖；天空內容可能與輸入照片略有差異。邊界自然度取決於山稜追蹤品質與 feather 寬度，仍需在更多星空、地平線及山稜場景測試。
@@ -141,7 +141,6 @@ Route B 使用生成式補圖建立延伸的天空底圖；天空內容可能與
 ```text
 stars-sky-repair/
 ├── README.md
-├── agents.md                    # 實驗交接與維護範圍
 ├── requirements.txt
 ├── .gitignore
 ├── scripts/
@@ -179,4 +178,4 @@ pip install -r requirements.txt
 
 ## 授權與素材
 
-SHARP、SAM 2.1 與其模型權重依各自上游授權條款使用。本專案影片以 SHARP 輸出及使用者提供的 `stars.JPG` 製作；完整星空底圖由 GPT 圖像生成/編輯功能補全（本次紀錄未保留精確模型版本）。上傳或再散布相關素材前，請確認原圖與模型輸出的使用權限。此 repo 尚未宣告整體專案授權。
+SHARP、SAM 2.1 與其模型權重依各自上游授權條款使用。本專案影片以 SHARP 輸出及使用者提供的 `stars.JPG` 製作；完整星空底圖由 GPT 圖像生成/編輯功能補全。
